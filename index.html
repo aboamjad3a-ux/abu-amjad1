@@ -757,11 +757,13 @@ function showServicesWindow(){
 }
 
 function openDynamicContent(item){
- modalTitle.textContent=item.title||'تفاصيل الخدمة';const imgs=Array.isArray(item.images)?item.images:[];
- modalBody.innerHTML=(imgs[0]?'<img src="'+imgs[0]+'" alt="" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-bottom:12px">':'')+
+ modalTitle.textContent=item.title||'تفاصيل القسم';const imgs=Array.isArray(item.images)?item.images.filter(Boolean):[];
+ modalBody.innerHTML=(imgs.length?'<div class="menu-content-gallery"><img id="menuContentMainImage" src="'+imgs[0]+'" alt="" style="width:100%;max-height:320px;object-fit:contain;background:#f3f6fa;border-radius:10px;margin-bottom:10px">'+(imgs.length>1?'<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+imgs.map((src,i)=>'<button type="button" data-menu-content-image="'+i+'" style="padding:2px;border:1px solid #d8e1eb;border-radius:7px;background:#fff"><img src="'+src+'" alt="صورة '+(i+1)+'" style="width:72px;height:58px;object-fit:cover;border-radius:5px"></button>').join('')+'</div>':'')+'</div>':'')+
  (item.info?'<p style="font-weight:bold">'+esc(item.info)+'</p>':'')+
  (item.description?'<p style="white-space:pre-wrap">'+esc(item.description)+'</p>':'')+
- '<p>لطلب هذه الخدمة، يمكنك التواصل معنا أو تعبئة نموذج الاستشارة.</p><button class="action" id="dynamicServiceConsult">طلب الخدمة</button>';
+ ((item.info||item.description)?'':'<p>لا توجد تفاصيل إضافية لهذا العنصر.</p>')+
+ '<p>لطلب الخدمة أو الاستفسار، يمكنك التواصل معنا.</p><button class="action" id="dynamicServiceConsult">طلب الخدمة</button>';
+ modalBody.querySelectorAll('[data-menu-content-image]').forEach(btn=>btn.onclick=()=>{const main=document.getElementById('menuContentMainImage');if(main)main.src=imgs[Number(btn.dataset.menuContentImage)]});
  modalBg.classList.add('open');document.body.style.overflow='hidden';
  const btn=document.getElementById('dynamicServiceConsult');if(btn)btn.onclick=()=>{closeModal();const input=document.querySelector('input[name="name"]');if(input){input.focus({preventScroll:true});input.scrollIntoView({behavior:'smooth',block:'center'})}};
 }
